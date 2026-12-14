@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>امتحان البرمجة والذكاء الاصطناعي - الصف الثاني بكالوريا</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .exam-protected {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    .exam-protected textarea,
+    .exam-protected input[type="text"] {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+      #resultScreen {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <div id="toastContainer" class="fixed top-4 left-4 right-4 sm:left-auto sm:right-6 z-50 flex flex-col gap-2 max-w-md pointer-events-none no-print"></div>
+
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs no-print">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
+          AI
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">
+            امتحان البرمجة والذكاء الاصطناعي
+          </h1>
+          <p class="text-xs text-slate-500 font-medium">
+            الصف الثاني بكالوريا • بدون مؤقت زمني
+          </p>
+        </div>
+      </div>
+
+      <div id="headerStatusBadge" class="flex items-center gap-2 text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+        <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+        <span>في انتظار البدء</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <section id="startScreen" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8 max-w-2xl mx-auto">
+      <div class="border-b border-slate-100 pb-5 mb-6 flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-1.5">بيانات الطالب وتعليمات الدخول</h2>
+          <p class="text-slate-600 text-xs sm:text-sm">يرجى إدخال بياناتك بدقة وقراءة التعليمات قبل الضغط على زر بدء الامتحان.</p>
+        </div>
+
+        <button
+          type="button"
+          id="openTeacherPanelBtn"
+          onclick="toggleTeacherAuthBox()"
+          class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition"
+          title="إعدادات المعلم والربط مع Google Sheets"
+        >
+          <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>إعدادات المعلم</span>
+        </button>
+      </div>
+
+      <div id="teacherAuthBox" class="hidden mb-6 p-4 rounded-xl bg-slate-900 text-white space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-bold">دخول المعلم (الرمز الافتراضي: 1234)</span>
+          <button type="button" onclick="toggleTeacherAuthBox()" class="text-slate-400 hover:text-white text-xs">إغلاق ✕</button>
+        </div>
+        <div class="flex gap-2">
+          <input
+            type="password"
+            id="teacherPinInput"
+            placeholder="أدخل رمز المعلم..."
+            onkeydown="if(event.key==='Enter') verifyTeacherPin()"
+            class="flex-1 px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm outline-none focus:border-indigo-400"
+          />
+          <button
+            type="button"
+            onclick="verifyTeacherPin()"
+            class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition"
+          >
+            دخول
+          </button>
+        </div>
+      </div>
+
+      <div id="teacherSettingsPanel" class="hidden mb-6 p-4 sm:p-5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-5">
+        <div class="flex items-center justify-between border-b border-indigo-200/70 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+            <h3 class="font-extrabold text-indigo-950 text-sm sm:text-base">إعدادات المعلم والربط السحابي وقالب الإجابات</h3>
+          </div>
+          <button type="button" onclick="closeTeacherPanel()" class="text-xs font-bold text-indigo-700 hover:text-indigo-900">إخفاء اللوحة</button>
+        </div>
+
+        <div>
+          <label for="webhookUrlInput" class="block text-xs font-bold text-slate-800 mb-1.5">
+            رابط Google Apps Script Web App URL:
+          </label>
+          <input
+            type="url"
+            id="webhookUrlInput"
+            dir="ltr"
+            placeholder="https://script.google.com/macros/s/....../exec"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-200 bg-white text-slate-900 text-xs sm:text-sm font-mono focus:border-indigo-600 outline-none"
+          />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onclick="saveWebhookSettings()"
+            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition"
+          >
+            حفظ الرابط وتوليد رابط الطلاب
+          </button>
+          <button
+            type="button"
+            onclick="testSheetConnection()"
+            class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs sm:text-sm font-bold transition"
+          >
+            اختبار الاتصال بالشيت
+          </button>
+        </div>
+
+        <div id="studentLinkContainer" class="hidden pt-2 border-t border-indigo-200/70 space-y-2">
+          <label class="block text-xs font-bold text-emerald-900">
+            رابط الامتحان الجاهز للإرسال للطلاب (يفتح مربوطاً بالشيت مباشرة دون إظهار إعدادات المعلم):
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              id="generatedStudentLink"
+              dir="ltr"
+              readonly
+              class="flex-1 px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/70 text-emerald-950 text-xs font-mono outline-none"
+            />
+            <button
+              type="button"
+              onclick="copyStudentLink()"
+              class="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition"
+            >
+              نسخ رابط الطلاب
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-600">
+            * ملاحظة: إذا كنت تفتح الصفحة كملف محلي على جهازك، ارفع الملف أولاً على استضافة مجانية (مثل GitHub Pages) ثم انسخ الرابط للطلاب.
+          </p>
+        </div>
+
+        <div class="pt-2 border-t border-indigo-200/70">
+          <label class="block text-xs font-bold text-slate-800 mb-2">سياسة قفل التاب للطلاب:</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="flex items-start gap-2.5 p-3 rounded-xl border border-indigo-200 bg-white cursor-pointer">
+              <input type="radio" name="lockPolicy" value="1" checked class="mt-0.5 text-indigo-600 focus:ring-indigo-500" />
+              <div>
+                <span class="block text-xs font-bold text-slate-900">قفل فوري (صارم)</span>
+                <span class="block text-[11px] text-slate-600">يُقفل الامتحان من أول محاولة خروج.</span>
+              </div>
+            </label>
+            <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer">
+              <input type="radio" name="lockPolicy" value="2" class="mt-0.5 text-indigo-600 focus:ring-indigo-500" />
+              <div>
+                <span class="block text-xs font-bold text-slate-900">تحذير واحد ثم قفل</span>
+                <span class="block text-[11px] text-slate-600">تحذير في المرة الأولى وقفل في الثانية.</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-indigo-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs sm:text-sm font-extrabold text-indigo-950">قالب إجابة الطالب (Student Answer Template)</h4>
+              <p class="text-[11px] text-slate-600">اختر محاولة طالب لعرض قالب إجاباته الكامل ونسخه بسهولة.</p>
+            </div>
+            <button
+              type="button"
+              onclick="copyStudentAnswerTemplate()"
+              class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
+            >
+              نسخ القالب
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select
+              id="submissionSelector"
+              onchange="renderSelectedStudentTemplate()"
+              class="flex-1 px-3 py-2 rounded-xl border border-indigo-200 bg-white text-slate-900 text-xs sm:text-sm font-semibold outline-none focus:border-indigo-600"
+            >
+              <option value="">لا توجد محاولات مسجلة بعد</option>
+            </select>
+            <button
+              type="button"
+              onclick="clearSavedSubmissions()"
+              class="px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold transition"
+            >
+              مسح السجل المحلي
+            </button>
+          </div>
+
+          <textarea
+            id="studentAnswerTemplateBox"
+            rows="12"
+            readonly
+            placeholder="سيظهر هنا قالب إجابة الطالب المحدد فور وجود محاولة مسجلة..."
+            class="w-full px-3.5 py-3 rounded-xl border border-indigo-200 bg-white text-slate-800 text-xs leading-relaxed outline-none"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6">
+        <h3 class="text-amber-900 font-bold text-sm flex items-center gap-2 mb-2">
+          <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          قواعد الانضباط أثناء الامتحان:
+        </h3>
+        <ul class="text-amber-800 text-xs sm:text-sm space-y-1.5 list-disc list-inside leading-relaxed">
+          <li>هذا الامتحان <strong>غير مرتبط بمؤقت زمني</strong>، أجب بهدوء وتركيز.</li>
+          <li><strong>ممنوع مغادرة صفحة الامتحان</strong> أو فتح تبويب (Tab) آخر أو تصغير المتصفح.</li>
+          <li>بمجرد خروجك من نافذة الامتحان، سيتم <strong>قفل الامتحان تلقائياً</strong> وإرسال إجاباتك الحالية للمعلم.</li>
+          <li>تم تعطيل النسخ واللصق والنقر بالزر الأيمن داخل صفحة الأسئلة.</li>
+        </ul>
+      </div>
+
+      <div class="space-y-4 mb-6">
+        <div>
+          <label for="studentNameInput" class="block text-sm font-bold text-slate-800 mb-1.5">
+            اسم الطالب بالكامل <span class="text-rose-600">*</span>
+          </label>
+          <input
+            type="text"
+            id="studentNameInput"
+            placeholder="اكتب اسمك الثلاثي أو الرباعي هنا..."
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none text-slate-900 transition"
+          />
+          <p id="nameError" class="hidden text-rose-600 text-xs font-semibold mt-1.5">يرجى إدخال اسم الطالب أولاً للبدء.</p>
+        </div>
+
+        <div>
+          <label for="studentCodeInput" class="block text-sm font-bold text-slate-800 mb-1.5">
+            كود الطالب / رقم الجلوس <span class="text-slate-400 font-normal">(اختياري)</span>
+          </label>
+          <input
+            type="text"
+            id="studentCodeInput"
+            placeholder="مثال: 2026145"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none text-slate-900 transition"
+          />
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onclick="startExam()"
+        class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2"
+      >
+        <span>ابدأ الامتحان الآن</span>
+        <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+        </svg>
+      </button>
+    </section>
+
+    <section id="examScreen" class="hidden space-y-8 exam-protected">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="text-xs text-slate-500 font-semibold">الطالب الممتحن</div>
+          <div id="activeStudentDisplay" class="text-base sm:text-lg font-extrabold text-slate-900"></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <span class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">
+            بدون مؤقت زمني
+          </span>
+          <span class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-100">
+            مراقبة الخروج مفعّلة
+          </span>
+        </div>
+      </div>
+
+      <form id="examForm" onsubmit="event.preventDefault(); submitExamManual();" class="space-y-8">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="bg-slate-900 text-white px-5 sm:px-6 py-4">
+            <h2 class="text-base sm:text-lg font-bold">السؤال الأول: اختر الإجابة الصحيحة</h2>
+            <p class="text-xs text-slate-300 mt-0.5">اختر الإجابة الأنسب لكل سؤال</p>
+          </div>
+          <div id="mcqContainer" class="p-5 sm:p-6 divide-y divide-slate-100 space-y-6"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="bg-slate-900 text-white px-5 sm:px-6 py-4">
+            <h2 class="text-base sm:text-lg font-bold">السؤال الثاني: علل أو اشرح باختصار</h2>
+            <p class="text-xs text-slate-300 mt-0.5">أجب بإيجاز ووضوح</p>
+          </div>
+          <div id="shortEssayContainer" class="p-5 sm:p-6 space-y-6"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="bg-slate-900 text-white px-5 sm:px-6 py-4">
+            <h2 class="text-base sm:text-lg font-bold">السؤال الثالث: قارن بين ما يلي</h2>
+            <p class="text-xs text-slate-300 mt-0.5">وضّح الفروق الجوهرية</p>
+          </div>
+          <div id="comparisonContainer" class="p-5 sm:p-6 space-y-6"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="bg-slate-900 text-white px-5 sm:px-6 py-4">
+            <h2 class="text-base sm:text-lg font-bold">السؤال الرابع: أسئلة تطبيقية وتحليلية</h2>
+            <p class="text-xs text-slate-300 mt-0.5">ثلاث حالات تطبيقية • تحليل الأنظمة والرموز والتصميم</p>
+          </div>
+          <div id="appliedContainer" class="p-5 sm:p-6 space-y-8"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-xs sm:text-sm text-slate-600 text-center sm:text-right">
+            تأكد من مراجعة جميع إجاباتك قبل الضغط على زر التسليم النهائي.
+          </div>
+          <button
+            type="submit"
+            class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-md hover:shadow-lg transition"
+          >
+            اعتماد وتسليم الامتحان
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section id="resultScreen" class="hidden space-y-6 max-w-2xl mx-auto">
+      <div id="cloudSyncCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-3">
+            <div id="syncIconBox" class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 id="syncStatusTitle" class="font-bold text-slate-900 text-sm sm:text-base">جاري إرسال إجاباتك للمعلم...</h3>
+              <p id="syncStatusDesc" class="text-xs sm:text-sm text-slate-600 mt-0.5">يرجى الانتظار لحظات وعدم إغلاق الصفحة حتى يكتمل حفظ الإجابات.</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="retrySyncBtn"
+            onclick="sendPayloadToGoogleSheets()"
+            class="hidden shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition"
+          >
+            إعادة محاولة الإرسال
+          </button>
+        </div>
+      </div>
+
+      <div id="resultBanner" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 print-card text-center space-y-5">
+        <div id="statusPill" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold"></div>
+
+        <div>
+          <h2 id="resultStudentName" class="text-2xl font-extrabold text-slate-900"></h2>
+          <p id="resultMeta" class="text-xs sm:text-sm text-slate-500 mt-1"></p>
+        </div>
+
+        <div class="p-4 sm:p-5 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-slate-800 text-xs sm:text-sm leading-relaxed">
+          تم تسجيل إجاباتك بنجاح وإرسالها إلى سجل المعلم. لا يتم عرض الدرجات على شاشة الطالب.
+        </div>
+
+        <div class="pt-2 flex flex-wrap items-center justify-center gap-3 no-print">
+          <button
+            type="button"
+            onclick="downloadBackupFile()"
+            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs sm:text-sm font-bold transition flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>تحميل نسخة احتياطية</span>
+          </button>
+          <button
+            type="button"
+            onclick="resetForNewStudent()"
+            class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition"
+          >
+            بدء محاولة جديدة
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print">
+    امتحان البرمجة والذكاء الاصطناعي • الصف الثاني بكالوريا • نظام مراقبة الجلسة والربط السحابي
+  </footer>
+
+  <script>
+    const EXAM_DATA = {
+      mcq: [
+        {
+          id: 'mcq_1',
+          q: '1. أي من المكونات التالية مسؤول عن معالجة طلبات المستخدم والتواصل مع قاعدة البيانات في تطبيق الويب؟',
+          options: ['Frontend', 'Backend', 'HTML', 'CSS'],
+          correct: 'Backend'
+        },
+        {
+          id: 'mcq_2',
+          q: '2. عند قيام المستخدم بالبحث عن منتج داخل متجر إلكتروني، أي طبقة تتولى تخزين بيانات المنتجات واسترجاعها؟',
+          options: ['أ) الواجهة الأمامية', 'ب) الواجهة الخلفية', 'ج) قاعدة البيانات', 'د) متصفح الويب'],
+          correct: 'ج) قاعدة البيانات'
+        },
+        {
+          id: 'mcq_3',
+          q: '3. في نموذج Client-Server، ما الدور الأساسي للـ Client؟',
+          options: [
+            'أ) معالجة جميع الطلبات',
+            'ب) تخزين بيانات المستخدمين',
+            'ج) إرسال الطلبات واستقبال الاستجابات',
+            'د) إدارة قاعدة البيانات'
+          ],
+          correct: 'ج) إرسال الطلبات واستقبال الاستجابات'
+        },
+        {
+          id: 'mcq_4',
+          q: '4. أي من الطرق التالية تعتبر الأنسب لإرسال بيانات نموذج تسجيل مستخدم جديد إلى الخادم؟',
+          options: ['GET', 'POST', 'JSON', 'CSS'],
+          correct: 'POST'
+        },
+        {
+          id: 'mcq_5',
+          q: '5. عند محاولة الوصول إلى صفحة غير موجودة على موقع إلكتروني، ما رمز الحالة المتوقع ظهوره؟',
+          options: ['200', '404', '500', '302'],
+          correct: '404'
+        },
+        {
+          id: 'mcq_6',
+          q: '6. أي مما يلي يستخدم لتبادل البيانات بين التطبيقات في صورة منظمة؟',
+          options: ['HTML', 'JSON', 'CSS', 'JavaScript'],
+          correct: 'JSON'
+        },
+        {
+          id: 'mcq_7',
+          q: '7. ما الوظيفة الأساسية للغة CSS في تطوير صفحات الويب؟',
+          options: [
+            'أ) معالجة طلبات المستخدم',
+            'ب) تحديد هيكل الصفحة',
+            'ج) تنسيق مظهر الصفحة',
+            'د) تخزين البيانات'
+          ],
+          correct: 'ج) تنسيق مظهر الصفحة'
+        },
+        {
+          id: 'mcq_8',
+          q: '8. أي من العناصر التالية يستخدم لتحديد المحتوى الرئيسي للصفحة في HTML؟',
+          options: ['header', 'footer', 'nav', 'main'],
+          correct: 'main'
+        },
+        {
+          id: 'mcq_9',
+          q: '9. أي من التقنيات التالية تستخدم لبناء واجهات المستخدم باستخدام مكونات قابلة لإعادة الاستخدام؟',
+          options: ['SQL', 'React', 'JSON', 'HTTPS'],
+          correct: 'React'
+        },
+        {
+          id: 'mcq_10',
+          q: '10. ما المقصود بمفهوم Responsive Design؟',
+          options: [
+            'أ) زيادة سرعة الخادم',
+            'ب) حماية البيانات من الاختراق',
+            'ج) تكيف تصميم الصفحة مع أحجام الشاشات المختلفة',
+            'د) تخزين بيانات المستخدمين'
+          ],
+          correct: 'ج) تكيف تصميم الصفحة مع أحجام الشاشات المختلفة'
+        }
+      ],
+      shortEssays: [
+        {
+          id: 'q2_1',
+          q: '1. لماذا يتم تقسيم تطبيقات الويب إلى ثلاث طبقات رئيسية بدلاً من الاعتماد على طبقة واحدة؟',
+          maxScore: 2,
+          modelAnswer: 'لفصل المسؤوليات (العرض، منطق العمل، وتخزين البيانات)، مما يسهل الصيانة والتطوير، ويزيد من الأمان والمرونة وقابلية التوسع.'
+        },
+        {
+          id: 'q2_2',
+          q: '2. لماذا يعتبر استخدام بروتوكول HTTPS ضروريًا عند إنشاء صفحة لتسجيل الدخول؟',
+          maxScore: 2,
+          modelAnswer: 'لأنه يقوم بتشفير البيانات المرسلة بين المتصفح والخادم (مثل كلمات المرور)، مما يحميها من التنصت أو الاعتراض أثناء النقل.'
+        },
+        {
+          id: 'q2_3',
+          q: '3. وضح أهمية استخدام API في تطوير تطبيقات الويب.',
+          maxScore: 2,
+          modelAnswer: 'يتيح التواصل وتبادل البيانات والوظائف بين الأنظمة والتطبيقات المختلفة بشكل منظم وآمن دون الحاجة لمعرفة التفاصيل الداخلية لكل نظام.'
+        },
+        {
+          id: 'q2_4',
+          q: '4. لماذا تعتبر لغة JavaScript مهمة عند إنشاء صفحات ويب تفاعلية؟',
+          maxScore: 2,
+          modelAnswer: 'لأنها تضيف التفاعلية والديناميكية للصفحة في المتصفح (مثل التحقق من المدخلات، تحديث المحتوى دون إعادة تحميل الصفحة، والتفاعل مع الأحداث).'
+        },
+        {
+          id: 'q2_5',
+          q: '5. ما أهمية اتباع نهج الأولوية للجوال (Mobile First) عند تصميم المواقع الإلكترونية؟',
+          maxScore: 2,
+          modelAnswer: 'لضمان تجربة استخدام سلسة ومناسبة لشاشات الهواتف الصغيرة أولاً، ثم التوسع بسلاسة للشاشات الأكبر.'
+        }
+      ],
+      comparisons: [
+        {
+          id: 'q3_1',
+          title: '1. قارن بين الواجهة الأمامية (Frontend) والواجهة الخلفية (Backend):',
+          maxScore: 4,
+          leftLabel: 'الواجهة الأمامية (Frontend)',
+          rightLabel: 'الواجهة الخلفية (Backend)',
+          modelAnswer: 'Frontend: الجزء المرئي الذي يتفاعل معه المستخدم مباشرة في المتصفح (تصميم، تخطيط، تفاعل) ويعتمد غالباً على HTML وCSS وJavaScript وReact.\nBackend: الجزء الخفي على الخادم المسؤول عن منطق الأعمال، معالجة الطلبات، المصادقة، والتعامل مع قواعد البيانات.'
+        },
+        {
+          id: 'q3_2',
+          title: '2. قارن بين طريقة GET وطريقة POST:',
+          maxScore: 4,
+          leftLabel: 'طريقة GET',
+          rightLabel: 'طريقة POST',
+          modelAnswer: 'GET: تُستخدم غالباً لطلب أو استرجاع البيانات وتُرسل المعاملات في رابط URL (محدودة الطول وغير مناسبة للبيانات الحساسة).\nPOST: تُستخدم غالباً لإرسال أو إنشاء بيانات جديدة وتُرسل البيانات داخل جسم الطلب (Body)، وهي أنسب للنماذج والبيانات الحساسة مثل تسجيل الدخول.'
+        }
+      ],
+      scenarios: [
+        {
+          id: 'q4_s1',
+          title: 'أولاً: متجر إلكتروني (Frontend - Backend - Database)',
+          desc: 'تعمل إحدى الشركات على تطوير متجر إلكتروني يسمح للمستخدمين بالبحث عن المنتجات وشرائها، ويتكون التطبيق من Frontend و Backend و Database. أجب عما يلي:',
+          subQuestions: [
+            {
+              id: 'q4_s1_1',
+              q: '1. وضح كيف تتعاون الطبقات الثلاث عند قيام المستخدم بالبحث عن منتج داخل المتجر.',
+              maxScore: 2,
+              modelAnswer: 'يكتب المستخدم كلمة البحث في الواجهة الأمامية (Frontend) فترسل طلباً للواجهة الخلفية (Backend)، التي تعالج الاستعلام وتبحث في قاعدة البيانات (Database) عن المنتجات المطابقة، ثم تعيد النتائج للـ Backend ومنها إلى Frontend لعرضها.'
+            },
+            {
+              id: 'q4_s1_2',
+              q: '2. ما الطبقة المسؤولة عن معالجة طلب شراء المنتج؟',
+              maxScore: 1,
+              modelAnswer: 'الواجهة الخلفية (Backend) بالتنسيق مع قاعدة البيانات لتحديث المخزون وتسجيل الطلب.'
+            },
+            {
+              id: 'q4_s1_3',
+              q: '3. ماذا يحدث إذا توقفت قاعدة البيانات عن العمل؟ وكيف يؤثر ذلك على المستخدم؟',
+              maxScore: 1,
+              modelAnswer: 'يتعذر استرجاع أو حفظ البيانات، فيظهر للمستخدم خطأ أو تعذر إتمام العملية وعدم القدرة على تصفح المنتجات أو الشراء.'
+            }
+          ]
+        },
+        {
+          id: 'q4_s2',
+          title: 'ثانياً: رموز الحالة (200 - 404 - 500)',
+          desc: 'أثناء تطوير موقع إلكتروني، لاحظ أحد المطورين ظهور رموز الحالة التالية: 200، 404، 500. أجب عما يلي:',
+          subQuestions: [
+            {
+              id: 'q4_s2_1',
+              q: '1. وضح معنى كل رمز من الرموز السابقة.',
+              maxScore: 3,
+              modelAnswer: '200: نجاح الطلب واستجابة الخادم بنجاح.\n404: الصفحة أو المورد المطلوب غير موجود على الخادم.\n500: خطأ داخلي غير متوقع في الخادم أثناء معالجة الطلب.'
+            },
+            {
+              id: 'q4_s2_2',
+              q: '2. إذا حاول المستخدم فتح صفحة غير موجودة، فأي رمز من الرموز السابقة سيظهر؟',
+              maxScore: 1,
+              modelAnswer: 'الرمز 404.'
+            }
+          ]
+        },
+        {
+          id: 'q4_s3',
+          title: 'ثالثاً: موقع إلكتروني تعليمي',
+          desc: 'يقوم أحد المطورين بإنشاء موقع إلكتروني تعليمي، ويريد أن يحتوي الموقع على عناوين وفقرات وصور، وألوان وخطوط وتنسيقات مختلفة، وأزرار تفاعلية، وتصميم مناسب للهواتف وأجهزة الكمبيوتر. أجب عما يلي:',
+          subQuestions: [
+            {
+              id: 'q4_s3_1',
+              q: '1. ما دور كل من HTML و CSS و JavaScript في تنفيذ هذا الموقع؟',
+              maxScore: 3,
+              modelAnswer: 'HTML لبناء هيكل المحتوى (عناوين، فقرات، صور)، CSS لتنسيق الشكل والمظهر (ألوان، خطوط، تنسيقات)، وJavaScript لإضافة التفاعلية (مثل الأزرار التفاعلية والاستجابة لإجراءات المستخدم).'
+            },
+            {
+              id: 'q4_s3_2',
+              q: '2. ما التقنية أو المبدأ الذي يجب مراعاته حتى يظهر الموقع بشكل مناسب على الشاشات المختلفة؟',
+              maxScore: 1,
+              modelAnswer: 'التصميم المتجاوب (Responsive Design) أو نهج الأولوية للجوال (Mobile First).'
+            }
+          ]
+        }
+      ]
+    };
+
+    let appState = {
+      status: 'idle',
+      studentName: '',
+      studentCode: '',
+      maxWarnings: 1,
+      warningsCount: 0,
+      lockReason: '',
+      startTime: null,
+      endTime: null,
+      webhookUrl: '',
+      isStudentMode: false,
+      lastPayload: null
+    };
+
+    const TEACHER_PIN = '1234';
+    const STORAGE_KEY_WEBHOOK = 'exam_ai_g2_webhook_url';
+    const STORAGE_KEY_SUBMISSIONS = 'exam_ai_g2_submissions_v1';
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colorMap = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-700 text-white border-emerald-600',
+        warning: 'bg-amber-600 text-white border-amber-500',
+        danger: 'bg-rose-700 text-white border-rose-600'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-bold transition transform duration-200 ${colorMap[type] || colorMap.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 220);
+      }, 3600);
+    }
+
+    function initWebhookConfig() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const webhookFromUrl = urlParams.get('webhook');
+
+      if (webhookFromUrl && webhookFromUrl.trim().length > 0) {
+        appState.webhookUrl = decodeURIComponent(webhookFromUrl.trim());
+        appState.isStudentMode = true;
+        const teacherBtn = document.getElementById('openTeacherPanelBtn');
+        if (teacherBtn) teacherBtn.classList.add('hidden');
+      } else {
+        const savedUrl = localStorage.getItem(STORAGE_KEY_WEBHOOK) || '';
+        appState.webhookUrl = savedUrl;
+        const inputEl = document.getElementById('webhookUrlInput');
+        if (inputEl && savedUrl) {
+          inputEl.value = savedUrl;
+          updateGeneratedStudentLink(savedUrl);
+        }
+      }
+    }
+
+    function toggleTeacherAuthBox() {
+      const panel = document.getElementById('teacherSettingsPanel');
+      if (!panel.classList.contains('hidden')) {
+        panel.classList.add('hidden');
+        return;
+      }
+      const authBox = document.getElementById('teacherAuthBox');
+      authBox.classList.toggle('hidden');
+      if (!authBox.classList.contains('hidden')) {
+        document.getElementById('teacherPinInput').value = '';
+        document.getElementById('teacherPinInput').focus();
+      }
+    }
+
+    function verifyTeacherPin() {
+      const pinVal = document.getElementById('teacherPinInput').value.trim();
+      if (pinVal === TEACHER_PIN) {
+        document.getElementById('teacherAuthBox').classList.add('hidden');
+        document.getElementById('teacherSettingsPanel').classList.remove('hidden');
+        populateSubmissionsDropdown();
+        showToast('تم فتح إعدادات المعلم وقالب الإجابات بنجاح.', 'success');
+      } else {
+        showToast('رمز المعلم غير صحيح (الافتراضي: 1234).', 'danger');
+      }
+    }
+
+    function closeTeacherPanel() {
+      document.getElementById('teacherSettingsPanel').classList.add('hidden');
+    }
+
+    function saveWebhookSettings() {
+      const urlVal = document.getElementById('webhookUrlInput').value.trim();
+      if (!urlVal) {
+        localStorage.removeItem(STORAGE_KEY_WEBHOOK);
+        appState.webhookUrl = '';
+        document.getElementById('studentLinkContainer').classList.add('hidden');
+        showToast('تم مسح رابط الربط السحابي.', 'info');
+        return;
+      }
+
+      if (!urlVal.startsWith('https://script.google.com/')) {
+        showToast('تنبيه: تأكد أن الرابط يبدأ بـ https://script.google.com/', 'warning');
+      }
+
+      appState.webhookUrl = urlVal;
+      localStorage.setItem(STORAGE_KEY_WEBHOOK, urlVal);
+      updateGeneratedStudentLink(urlVal);
+      showToast('تم حفظ رابط Google Sheets وتوليد رابط الطلاب بنجاح!', 'success');
+    }
+
+    function updateGeneratedStudentLink(webhookUrl) {
+      const baseUrl = window.location.href.split('?')[0];
+      const studentLink = `${baseUrl}?webhook=${encodeURIComponent(webhookUrl)}`;
+      document.getElementById('generatedStudentLink').value = studentLink;
+      document.getElementById('studentLinkContainer').classList.remove('hidden');
+    }
+
+    function copyStudentLink() {
+      const linkInput = document.getElementById('generatedStudentLink');
+      linkInput.select();
+      linkInput.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ رابط الطلاب الجاهز! يمكنك إرساله لهم الآن.', 'success');
+      } catch (err) {
+        showToast('يرجى تحديد الرابط ونسخه يدوياً.', 'warning');
+      }
+    }
+
+    async function testSheetConnection() {
+      const urlVal = document.getElementById('webhookUrlInput').value.trim();
+      if (!urlVal) {
+        showToast('يرجى لصق رابط Google Apps Script أولاً قبل الاختبار.', 'warning');
+        return;
+      }
+
+      const testPayload = {
+        timestamp: new Date().toLocaleString('ar-EG'),
+        studentName: 'طالب تجريبي (اختبار الربط)',
+        status: 'اختبار اتصال من لوحة المعلم',
+        tabExits: 0,
+        mcqScore: 0,
+        q2Answers: 'اختبار السؤال الثاني (علل)',
+        q3Answers: 'اختبار السؤال الثالث (قارن)',
+        q4Answers: 'اختبار السؤال الرابع (تطبيقي)'
+      };
+
+      showToast('جاري إرسال صف تجريبي إلى Google Sheets...', 'info');
+      try {
+        await fetch(urlVal, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(testPayload)
+        });
+        showToast('تم إرسال الصف التجريبي! افتح ملف Google Sheets للتأكد من ظهوره.', 'success');
+      } catch (error) {
+        showToast('تعذر الاتصال بالرابط. تأكد من صحة الرابط ومن اتصالك بالإنترنت.', 'danger');
+      }
+    }
+
+    function getSavedSubmissions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SUBMISSIONS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveSubmissionRecord(payload, mcqDetails) {
+      const list = getSavedSubmissions();
+      list.unshift({
+        id: 'sub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        payload,
+        mcqDetails
+      });
+      localStorage.setItem(STORAGE_KEY_SUBMISSIONS, JSON.stringify(list.slice(0, 100)));
+      populateSubmissionsDropdown();
+    }
+
+    function formatStudentTemplate(record) {
+      if (!record) return '';
+      const p = record.payload;
+      const mcqLines = (record.mcqDetails || []).map((m) =>
+        `${m.q}\n   إجابة الطالب: ${m.studentAnswer}`
+      ).join('\n\n');
+
+      return [
+        '==============================',
+        'قالب إجابة طالب - امتحان البرمجة والذكاء الاصطناعي',
+        '==============================',
+        `الطالب: ${p.studentName}`,
+        `وقت التسليم: ${p.timestamp}`,
+        `حالة التسليم: ${p.status}`,
+        `محاولات الخروج من التاب: ${p.tabExits}`,
+        `إجابات السؤال الأول (الاختيار من متعدد) — صائب تلقائياً: ${p.mcqScore} / 10`,
+        '------------------------------',
+        mcqLines,
+        '------------------------------',
+        'السؤال الثاني (علل أو اشرح باختصار):',
+        p.q2Answers,
+        '------------------------------',
+        'السؤال الثالث (قارن بين ما يلي):',
+        p.q3Answers,
+        '------------------------------',
+        'السؤال الرابع (أسئلة تطبيقية وتحليلية):',
+        p.q4Answers,
+        '=============================='
+      ].join('\n');
+    }
+
+    function populateSubmissionsDropdown() {
+      const select = document.getElementById('submissionSelector');
+      const box = document.getElementById('studentAnswerTemplateBox');
+      if (!select || !box) return;
+
+      const list = getSavedSubmissions();
+      if (!list.length) {
+        select.innerHTML = '<option value="">لا توجد محاولات مسجلة بعد</option>';
+        box.value = '';
+        return;
+      }
+
+      select.innerHTML = list.map((item, idx) => {
+        const label = `${idx + 1}. ${item.payload.studentName} — ${item.payload.timestamp}`;
+        return `<option value="${item.id}">${escapeHtml(label)}</option>`;
+      }).join('');
+
+      select.value = list[0].id;
+      box.value = formatStudentTemplate(list[0]);
+    }
+
+    function renderSelectedStudentTemplate() {
+      const select = document.getElementById('submissionSelector');
+      const box = document.getElementById('studentAnswerTemplateBox');
+      if (!select || !box) return;
+
+      const list = getSavedSubmissions();
+      const found = list.find((item) => item.id === select.value);
+      box.value = found ? formatStudentTemplate(found) : '';
+    }
+
+    function copyStudentAnswerTemplate() {
+      const box = document.getElementById('studentAnswerTemplateBox');
+      if (!box || !box.value.trim()) {
+        showToast('لا يوجد قالب محدد للنسخ حالياً.', 'warning');
+        return;
+      }
+      box.select();
+      box.setSelectionRange(0, 999999);
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ قالب إجابة الطالب بنجاح!', 'success');
+      } catch (e) {
+        showToast('تعذر النسخ التلقائي، يمكنك تحديد النص ونسخه يدوياً.', 'warning');
+      }
+    }
+
+    function clearSavedSubmissions() {
+      localStorage.removeItem(STORAGE_KEY_SUBMISSIONS);
+      populateSubmissionsDropdown();
+      showToast('تم مسح سجل المحاولات المحفوظ على هذا الجهاز.', 'info');
+    }
+
+    function renderExamQuestions() {
+      const mcqContainer = document.getElementById('mcqContainer');
+      mcqContainer.innerHTML = EXAM_DATA.mcq.map((item) => {
+        const optionsHtml = item.options.map((opt) => `
+          <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 cursor-pointer transition">
+            <input
+              type="radio"
+              name="${item.id}"
+              value="${opt.replace(/"/g, '&quot;')}"
+              class="w-4 h-4 text-indigo-600 focus:ring-indigo-500 shrink-0"
+            />
+            <span class="text-xs sm:text-sm font-medium text-slate-800">${opt}</span>
+          </label>
+        `).join('');
+
+        return `
+          <div class="pt-5 first:pt-0">
+            <p class="font-bold text-slate-900 text-sm sm:text-base leading-relaxed mb-3">${item.q}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${optionsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const shortContainer = document.getElementById('shortEssayContainer');
+      shortContainer.innerHTML = EXAM_DATA.shortEssays.map((item) => `
+        <div class="border-b border-slate-100 last:border-b-0 pb-5 last:pb-0">
+          <label for="${item.id}" class="block font-bold text-slate-900 text-sm sm:text-base leading-relaxed mb-2.5">${item.q}</label>
+          <textarea
+            id="${item.id}"
+            rows="3"
+            placeholder="اكتب إجابتك هنا بوضوح..."
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none text-sm text-slate-900 transition"
+          ></textarea>
+        </div>
+      `).join('');
+
+      const compContainer = document.getElementById('comparisonContainer');
+      compContainer.innerHTML = EXAM_DATA.comparisons.map((item) => `
+        <div class="border-b border-slate-100 last:border-b-0 pb-6 last:pb-0">
+          <h3 class="font-bold text-slate-900 text-sm sm:text-base mb-3">${item.title}</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="${item.id}_left" class="block text-xs font-bold text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-t-lg border border-b-0 border-indigo-200">
+                ${item.leftLabel}
+              </label>
+              <textarea
+                id="${item.id}_left"
+                rows="4"
+                placeholder="اكتب خصائص ومميزات ${item.leftLabel}..."
+                class="w-full px-3.5 py-2.5 rounded-b-xl rounded-tl-xl border border-indigo-200 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none text-sm text-slate-900 transition"
+              ></textarea>
+            </div>
+            <div>
+              <label for="${item.id}_right" class="block text-xs font-bold text-slate-900 bg-slate-100 px-3 py-1.5 rounded-t-lg border border-b-0 border-slate-300">
+                ${item.rightLabel}
+              </label>
+              <textarea
+                id="${item.id}_right"
+                rows="4"
+                placeholder="اكتب خصائص ومميزات ${item.rightLabel}..."
+                class="w-full px-3.5 py-2.5 rounded-b-xl rounded-tl-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none text-sm text-slate-900 transition"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      const appliedContainer = document.getElementById('appliedContainer');
+      appliedContainer.innerHTML = EXAM_DATA.scenarios.map((scen) => {
+        const subsHtml = scen.subQuestions.map((sub) => `
+          <div class="bg-slate-50/70 border border-slate-200 rounded-xl p-4">
+            <label for="${sub.id}" class="block font-bold text-slate-800 text-xs sm:text-sm leading-relaxed mb-2">${sub.q}</label>
+            <textarea
+              id="${sub.id}"
+              rows="3"
+              placeholder="اكتب تحليلك أو إجابتك هنا..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none text-sm text-slate-900 transition"
+            ></textarea>
+          </div>
+        `).join('');
+
+        return `
+          <div class="border-b border-slate-200 last:border-b-0 pb-7 last:pb-0 space-y-4">
+            <div>
+              <h3 class="text-base font-extrabold text-indigo-950 mb-1">${scen.title}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${scen.desc}</p>
+            </div>
+            <div class="space-y-3.5">
+              ${subsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startExam() {
+      const nameInput = document.getElementById('studentNameInput');
+      const codeInput = document.getElementById('studentCodeInput');
+      const nameError = document.getElementById('nameError');
+      const studentName = nameInput.value.trim();
+
+      if (!studentName) {
+        nameError.classList.remove('hidden');
+        nameInput.focus();
+        return;
+      }
+
+      nameError.classList.add('hidden');
+      const selectedPolicy = document.querySelector('input[name="lockPolicy"]:checked');
+      appState.maxWarnings = selectedPolicy ? parseInt(selectedPolicy.value, 10) : 1;
+      appState.studentName = studentName;
+      appState.studentCode = codeInput.value.trim();
+      appState.warningsCount = 0;
+      appState.lockReason = '';
+      appState.startTime = new Date();
+      appState.status = 'active';
+
+      document.getElementById('activeStudentDisplay').textContent =
+        appState.studentCode ? `${appState.studentName} (${appState.studentCode})` : appState.studentName;
+
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('teacherSettingsPanel').classList.add('hidden');
+      document.getElementById('teacherAuthBox').classList.add('hidden');
+      document.getElementById('examScreen').classList.remove('hidden');
+
+      updateHeaderBadge('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('بدأ الامتحان. يرجى عدم مغادرة صفحة الامتحان أو تبديل التبويب.', 'info');
+    }
+
+    function updateHeaderBadge(mode) {
+      const badge = document.getElementById('headerStatusBadge');
+      if (mode === 'active') {
+        badge.className = 'flex items-center gap-2 text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span><span>الجلسة نشطة (مراقبة التاب)</span>';
+      } else if (mode === 'locked') {
+        badge.className = 'flex items-center gap-2 text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+        badge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span><span>مُغلق تلقائياً</span>';
+      } else if (mode === 'submitted') {
+        badge.className = 'flex items-center gap-2 text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
+        badge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span><span>تم التسليم</span>';
+      } else {
+        badge.className = 'flex items-center gap-2 text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200';
+        badge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span><span>في انتظار البدء</span>';
+      }
+    }
+
+    function handleTabExitAttempt(reason) {
+      if (appState.status !== 'active') return;
+
+      appState.warningsCount += 1;
+      if (appState.warningsCount >= appState.maxWarnings) {
+        appState.lockReason = reason;
+        finalizeExam('locked');
+      } else {
+        showToast(`تحذير (${appState.warningsCount} من ${appState.maxWarnings}): ممنوع مغادرة صفحة الامتحان (${reason}).`, 'warning');
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && appState.status === 'active') {
+        handleTabExitAttempt('مغادرة تبويب الامتحان أو إخفاء النافذة');
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (appState.status === 'active') {
+        setTimeout(() => {
+          if (appState.status === 'active' && (document.hidden || !document.hasFocus())) {
+            handleTabExitAttempt('تبديل النافذة أو الخروج من نافذة الامتحان');
+          }
+        }, 120);
+      }
+    });
+
+    ['copy', 'paste', 'cut', 'contextmenu'].forEach((evtName) => {
+      document.addEventListener(evtName, (e) => {
+        if (appState.status === 'active') {
+          e.preventDefault();
+          if (evtName === 'contextmenu') {
+            showToast('تم تعطيل قائمة النقر الأيمن أثناء الامتحان.', 'warning');
+          }
+        }
+      });
+    });
+
+    function submitExamManual() {
+      if (appState.status !== 'active') return;
+      finalizeExam('submitted');
+    }
+
+    function evaluateMcqAnswers() {
+      let score = 0;
+      const details = EXAM_DATA.mcq.map((item) => {
+        const chosenInput = document.querySelector(`input[name="${item.id}"]:checked`);
+        const studentAnswer = chosenInput ? chosenInput.value : 'لم يتم اختيار إجابة';
+        if (studentAnswer === item.correct) score += 1;
+        return { q: item.q, studentAnswer };
+      });
+      return { score, details };
+    }
+
+    function finalizeExam(finalStatus) {
+      appState.status = finalStatus;
+      appState.endTime = new Date();
+
+      document.getElementById('examScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.remove('hidden');
+      updateHeaderBadge(finalStatus);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      const fullStudentIdentity = appState.studentCode
+        ? `${appState.studentName} (${appState.studentCode})`
+        : appState.studentName;
+
+      document.getElementById('resultStudentName').textContent = appState.studentName;
+      const timeStr = appState.endTime.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      const dateStr = appState.endTime.toLocaleDateString('ar-EG');
+      document.getElementById('resultMeta').textContent =
+        `${appState.studentCode ? 'كود الطالب: ' + appState.studentCode + ' • ' : ''}تاريخ التسليم: ${dateStr} الساعة ${timeStr}`;
+
+      const statusPill = document.getElementById('statusPill');
+      if (finalStatus === 'locked') {
+        statusPill.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200';
+        statusPill.innerHTML = `<span>⚠️ تم إغلاق الجلسة وإرسال الإجابات (${appState.lockReason})</span>`;
+        showToast('تم إغلاق الجلسة وإرسال إجاباتك الحالية للمعلم.', 'danger');
+      } else {
+        statusPill.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+        statusPill.innerHTML = `<span>✓ تم تسليم الإجابات بنجاح</span>`;
+        showToast('تم تسليم إجاباتك بنجاح!', 'success');
+      }
+
+      const mcqEval = evaluateMcqAnswers();
+      window.currentMcqScore = mcqEval.score;
+
+      appState.lastPayload = buildExamPayload(finalStatus, fullStudentIdentity);
+      saveSubmissionRecord(appState.lastPayload, mcqEval.details);
+      sendPayloadToGoogleSheets();
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildExamPayload(finalStatus, studentIdentity) {
+      const readableStatus = finalStatus === 'locked'
+        ? `قفل تلقائي - خروج من التاب (${appState.lockReason})`
+        : 'تسليم يدوي';
+
+      const q2Text = EXAM_DATA.shortEssays.map((item, idx) => {
+        const ans = document.getElementById(item.id).value.trim() || 'بدون إجابة';
+        return `س${idx + 1}: ${ans}`;
+      }).join('\n----------------\n');
+
+      const q3Text = EXAM_DATA.comparisons.map((item, idx) => {
+        const leftAns = document.getElementById(`${item.id}_left`).value.trim() || 'بدون إجابة';
+        const rightAns = document.getElementById(`${item.id}_right`).value.trim() || 'بدون إجابة';
+        return `مقارنة ${idx + 1}:\n- ${item.leftLabel}: ${leftAns}\n- ${item.rightLabel}: ${rightAns}`;
+      }).join('\n----------------\n');
+
+      const q4Text = EXAM_DATA.scenarios.map((scen) => {
+        const subs = scen.subQuestions.map((sub) => {
+          const ans = document.getElementById(sub.id).value.trim() || 'بدون إجابة';
+          return `${sub.q}\nالإجابة: ${ans}`;
+        }).join('\n');
+        return `[${scen.title}]\n${subs}`;
+      }).join('\n================\n');
+
+      return {
+        timestamp: new Date().toLocaleString('ar-EG'),
+        studentName: studentIdentity,
+        status: readableStatus,
+        tabExits: appState.warningsCount,
+        mcqScore: window.currentMcqScore || 0,
+        q2Answers: q2Text,
+        q3Answers: q3Text,
+        q4Answers: q4Text
+      };
+    }
+
+    async function sendPayloadToGoogleSheets() {
+      const iconBox = document.getElementById('syncIconBox');
+      const titleEl = document.getElementById('syncStatusTitle');
+      const descEl = document.getElementById('syncStatusDesc');
+      const retryBtn = document.getElementById('retrySyncBtn');
+
+      if (!appState.webhookUrl) {
+        iconBox.className = 'w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5 font-bold';
+        iconBox.innerHTML = '!';
+        titleEl.textContent = 'لم يتم ربط رابط Google Sheets بعد';
+        descEl.textContent = 'تم حفظ محاولتك محلياً؛ يمكنك تحميل نسخة احتياطية أو ضبط رابط الشيت من إعدادات المعلم.';
+        retryBtn.classList.add('hidden');
+        return;
+      }
+
+      iconBox.className = 'w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5';
+      iconBox.innerHTML = `
+        <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+        </svg>
+      `;
+      titleEl.textContent = 'جاري إرسال إجاباتك للمعلم...';
+      descEl.textContent = 'يرجى الانتظار لحظات حتى يكتمل إرسال إجاباتك إلى سجل المعلم.';
+      retryBtn.classList.add('hidden');
+
+      try {
+        await fetch(appState.webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(appState.lastPayload)
+        });
+
+        iconBox.className = 'w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5';
+        iconBox.innerHTML = `
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        `;
+        titleEl.textContent = 'تم إرسال إجاباتك بنجاح إلى سجل المعلم ✅';
+        descEl.textContent = 'تم استلام إجاباتك بنجاح ويمكنك إغلاق الصفحة أو تحميل نسخة احتياطية.';
+        retryBtn.classList.remove('hidden');
+      } catch (err) {
+        iconBox.className = 'w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5';
+        iconBox.innerHTML = `
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        `;
+        titleEl.textContent = 'تعذر الإرسال التلقائي بسبب انقطاع الاتصال';
+        descEl.textContent = 'اضغط على "إعادة محاولة الإرسال" عند عودة الإنترنت، أو حمّل نسخة احتياطية وأرسلها للمعلم.';
+        retryBtn.classList.remove('hidden');
+      }
+    }
+
+    function downloadBackupFile() {
+      if (!appState.lastPayload) return;
+      const p = appState.lastPayload;
+      const textContent = [
+        '==================================================',
+        'ورقة إجابات امتحان البرمجة والذكاء الاصطناعي (الصف الثاني بكالوريا)',
+        '==================================================',
+        `اسم الطالب: ${p.studentName}`,
+        `وقت التسليم: ${p.timestamp}`,
+        `حالة التسليم: ${p.status}`,
+        `محاولات الخروج من التاب: ${p.tabExits}`,
+        '',
+        '--- إجابات السؤال الثاني (علل أو اشرح) ---',
+        p.q2Answers,
+        '',
+        '--- إجابات السؤال الثالث (قارن بين ما يلي) ---',
+        p.q3Answers,
+        '',
+        '--- إجابات السؤال الرابع (الأسئلة التطبيقية) ---',
+        p.q4Answers
+      ].join('\n');
+
+      const blob = new Blob(['\uFEFF' + textContent], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = (appState.studentName || 'student').replace(/[^\u0600-\u06FFa-zA-Z0-9_-]/g, '_');
+      a.href = url;
+      a.download = `إجابات_${safeName}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل النسخة الاحتياطية بنجاح.', 'success');
+    }
+
+    function resetForNewStudent() {
+      appState.status = 'idle';
+      appState.studentName = '';
+      appState.studentCode = '';
+      appState.warningsCount = 0;
+      appState.lockReason = '';
+      appState.startTime = null;
+      appState.endTime = null;
+      appState.lastPayload = null;
+
+      document.getElementById('studentNameInput').value = '';
+      document.getElementById('studentCodeInput').value = '';
+      renderExamQuestions();
+
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('examScreen').classList.add('hidden');
+      document.getElementById('startScreen').classList.remove('hidden');
+
+      updateHeaderBadge('idle');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initWebhookConfig();
+      renderExamQuestions();
+      populateSubmissionsDropdown();
+    });
+  </script>
+</body>
+</html>
